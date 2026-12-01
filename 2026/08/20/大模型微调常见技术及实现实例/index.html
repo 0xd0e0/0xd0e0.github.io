@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+  <head>
+    <meta charset="utf8"/>
+    
+    <meta name="viewport" content="initial-scale=1.0, width=device-width"/>
+    <title>
+      
+        大模型微调常见技术及实现实例 | apt-x
+      
+    </title>
+    <meta name="description" content=""/>
+    <meta name="keywords" content=""/>
+    
+      <link rel="apple-touch-icon"
+            sizes="180x180"
+            href="/images/apple-touch-icon.png"/>
+    
+    
+      <link rel="icon"
+            type="image/png"
+            sizes="32x32"
+            href="/images/favicon-32x32.png"/>
+    
+    
+      <link rel="icon"
+            type="image/png"
+            sizes="16x16"
+            href="/images/favicon-16x16.png"/>
+    
+    
+      <link rel="mask-icon"
+            href="/images/logo.svg"
+            color=""/>
+    
+    
+    
+      
+  <style>
+    @font-face {
+        font-family:sourceHanSerif;
+        src: url(/font/normal.ttf);
+        font-weight: normal;
+    }
+  </style>
+
+  <style>
+    @font-face {
+        font-family:sourceHanSerif;
+        src: url(/font/bold.ttf);
+        font-weight: bold;
+    }
+  </style>
+
+
+    
+    <link rel="stylesheet"
+          type="text/css"
+          href='/css/layout.css'/>
+    
+    
+  <link rel="stylesheet" type="text/css" href="/css/post.css"/>
+  
+
+  <meta name="generator" content="Hexo 8.1.1"></head>
+  <body>
+    
+      <div id="search-mask" style="display:none">
+  <div class="search-main" id="search-main">
+    <div class="search__head">
+      <div class="search-form">
+        <svg t="1706347533072"
+             class="icon"
+             viewBox="0 0 1024 1024"
+             version="1.1"
+             xmlns="http://www.w3.org/2000/svg"
+             p-id="7828"
+             width="20"
+             height="20">
+          <path d="M685.6 660.336l155.152 155.168a16 16 0 0 1 0 22.624l-11.312 11.328a16 16 0 0 1-22.624 0l-158.528-158.544a289.792 289.792 0 0 1-165.152 51.36C322.336 742.256 192 611.904 192 451.12 192 290.336 322.336 160 483.136 160c160.784 0 291.12 130.336 291.12 291.136 0 82.112-33.984 156.272-88.672 209.2z m-202.464 33.92c134.272 0 243.12-108.848 243.12-243.12C726.256 316.848 617.408 208 483.136 208 348.848 208 240 316.848 240 451.136c0 134.272 108.848 243.12 243.136 243.12z" fill="#000000" p-id="7829">
+          </path>
+        </svg>
+        <input id="search-input" placeholder="搜索文章">
+        <svg t="1706361500528"
+             id="search-clear"
+             class="icon"
+             viewBox="0 0 1024 1024"
+             version="1.1"
+             xmlns="http://www.w3.org/2000/svg"
+             p-id="4351"
+             width="20"
+             height="20">
+          <path d="M512 562.688l-264.2944 264.2944-50.688-50.688L461.312 512 197.0176 247.7056l50.688-50.688L512 461.312l264.2944-264.2944 50.688 50.688L562.688 512l264.2944 264.2944-50.688 50.688L512 562.688z" fill="#00" p-id="4352">
+          </path>
+        </svg>
+      </div>
+    </div>
+    <div class="search__body" id="search-result"></div>
+    <div class="search__foot"></div>
+  </div>
+</div>
+
+    
+    
+    <div class=head>
+      <div class="nav">
+        <a href='/' class="nav-logo">
+          <img alt="logo" height="60px" width="60px" src="/images/logo.svg"/>
+        </a>
+        <input id="navBtn" type="checkbox"/>
+        <div class="nav-right">
+          
+            <div class="search-outer"><div class="search" id="search-btn">
+  <svg t="1706347533072"
+       class="icon"
+       viewBox="0 0 1024 1024"
+       version="1.1"
+       xmlns="http://www.w3.org/2000/svg"
+       p-id="7828"
+       width="20"
+       height="20">
+    <path d="M685.6 660.336l155.152 155.168a16 16 0 0 1 0 22.624l-11.312 11.328a16 16 0 0 1-22.624 0l-158.528-158.544a289.792 289.792 0 0 1-165.152 51.36C322.336 742.256 192 611.904 192 451.12 192 290.336 322.336 160 483.136 160c160.784 0 291.12 130.336 291.12 291.136 0 82.112-33.984 156.272-88.672 209.2z m-202.464 33.92c134.272 0 243.12-108.848 243.12-243.12C726.256 316.848 617.408 208 483.136 208 348.848 208 240 316.848 240 451.136c0 134.272 108.848 243.12 243.136 243.12z" fill="#000000" p-id="7829"></path>
+  </svg>
+  <span>搜索</span>
+  <span class="search-shortcut-key">Ctrl K</span>
+</div></div>
+          
+          <div class="nav-menu">
+            
+              
+                <a class="nav-menu-item" href="/dev">Dev</a>
+              
+                <a class="nav-menu-item" href="/sec">Sec</a>
+              
+            
+            
+          </div>
+        </div>
+        <label class="nav-btn" for="navBtn"></label>
+      </div>
+    </div>
+    <div class="body">
+      
+  <article class="post-content">
+    <div class="post-inner">
+      <div class="post-content__head">
+        <div class="post-title">大模型微调常见技术及实现实例</div>
+        <div class="post-info">
+          
+  
+
+
+          <span class="post-date">2026-08-20</span>
+        </div>
+      </div>
+      
+      <div class="post-content__body">
+        
+          <div class="post-gallery">
+            
+          </div>
+        
+        <p>本文按「为什么微调 → 怎么省资源 → 怎么高效微调 → 怎么落地」的顺序，梳理主流技术并给出可直接照做的实现实例。核心结论：先用提示工程&#x2F;RAG，不行再微调；微调首选 Instruct 模型 + LoRA&#x2F;QLoRA，用 LLaMA-Factory 训练，再用 vLLM 部署。</p>
+<h2 id="1-微调概述"><a href="#1-微调概述" class="headerlink" title="1. 微调概述"></a>1. 微调概述</h2><p><strong>微调的三大价值</strong></p>
+<ul>
+<li>增强任务执行能力：提升特定任务的可靠性与准确性。</li>
+<li>定制输出行为：让输出符合预期的语气、格式，保持一致。</li>
+<li>注入领域知识：把术语、规则、业务逻辑内化到模型参数中。</li>
+</ul>
+<p><strong>何时才该微调</strong>：面对具体任务，应优先尝试提示工程或检索增强（RAG）；只有提示工程达不到预期时才考虑微调（SFT）。合理的微调理由有三类：</p>
+<ul>
+<li>模型能力适配不足：基础模型表现不稳，优化提示和示例后仍不达标。</li>
+<li>输出一致性要求高：格式或风格有严格规范，仅靠提示难以长期稳定。</li>
+<li>降低使用成本：训练+部署+推理的总成本，低于直接使用大型通用模型。</li>
+</ul>
+<p><strong>整体流程</strong>：模型选择 → 数据准备 → 微调训练 → 模型验证。</p>
+<table>
+<thead>
+<tr>
+<th>环节</th>
+<th>要点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>模型选择</td>
+<td>绝大多数场景（客服问答、内容生成、结构化输出、多轮对话）优先选 Instruct Model：已具备指令遵循与偏好对齐，通常只需数千条数据。Base Model 仅用于任务极特殊、或有数万条高质量领域数据做深度适配的场景。</td>
+</tr>
+<tr>
+<td>数据准备</td>
+<td>数据质量决定上限。来源分公共数据（HuggingFace、ModelScope）与私有数据（内部文档、客户反馈、专有数据库）；私有数据需清洗、结构化、标注，并转成训练框架要求的格式（如 Alpaca、ShareGPT）。</td>
+</tr>
+<tr>
+<td>微调训练</td>
+<td>与传统深度学习类似：选定损失函数，用梯度下降做单轮&#x2F;多轮训练；损失函数随微调方式而异。需应对显存高、速度慢等工程问题。</td>
+</tr>
+<tr>
+<td>模型验证</td>
+<td>不只看训练损失，还要结合验证集指标、样例推理和实际任务效果，评估泛化性、稳定性、可用性，发现过拟合、指令跟随不足等问题。</td>
+</tr>
+</tbody></table>
+<p>数据集构建工具：<a target="_blank" rel="noopener" href="https://github.com/ConardLi/easy-dataset/">Easy Dataset</a>、<a target="_blank" rel="noopener" href="https://github.com/OpenDCAI/DataFlow">DataFlow</a>、<a target="_blank" rel="noopener" href="https://github.com/InternScience/GraphGen">GraphGen</a>。</p>
+<h2 id="2-工程问题与单-GPU-优化"><a href="#2-工程问题与单-GPU-优化" class="headerlink" title="2. 工程问题与单 GPU 优化"></a>2. 工程问题与单 GPU 优化</h2><p>全参微调的瓶颈是显存高、训练慢。训练慢常与显存受限有关（batch 开不大、并行度上不去）。先看显存花在哪，再对症下药。</p>
+<p><strong>显存消耗的五个部分</strong>：模型参数、梯度（形状和精度与参数相同，占用相当）、优化器状态（AdamW 的一阶&#x2F;二阶矩，常为 FP32，往往是参数的数倍，是主要来源）、激活值（与层数、隐藏维度、序列长度、batch 正相关）、运行时开销（CUDA 临时内存、通信缓冲区）。可用 <a target="_blank" rel="noopener" href="https://apxml.com/zh/tools/vram-calculator">VRAM 计算器</a> 估算以辅助 GPU 选型。</p>
+<table>
+<thead>
+<tr>
+<th>技术</th>
+<th>做法</th>
+<th>代价 &#x2F; 取舍</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>梯度累积</td>
+<td>把大 batch 拆成多个小 batch，每个只做前向+反向，累积多次梯度后再统一更新参数。例：batch_size&#x3D;4、gradient_accumulation&#x3D;3，等价于 batch_size&#x3D;12</td>
+<td>不增加显存，训练时间变长；避免小 batch 更新不稳</td>
+</tr>
+<tr>
+<td>CPU 卸载</td>
+<td>非计算阶段把激活值、梯度、优化器状态暂存到 CPU 内存，用时再载回</td>
+<td>增加数据传输开销，换更低显存</td>
+</tr>
+<tr>
+<td>梯度检查点</td>
+<td>前向只保存少数“检查点”，反向需要时重算对应一段前向</td>
+<td>以时间换空间，主要省激活值显存</td>
+</tr>
+<tr>
+<td>混合精度</td>
+<td>前向&#x2F;反向用 FP16 或 BF16，参数更新用 FP32 主权重</td>
+<td>显存更低、吞吐更高；FP16 易溢出，BF16 需 Ampere 及以上</td>
+</tr>
+<tr>
+<td>其他</td>
+<td>FlashAttention 等算子优化 attention；用 PEFT 替代全参微调</td>
+<td>—</td>
+</tr>
+</tbody></table>
+<p><strong>混合精度的三种数据类型</strong></p>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>构成（符号&#x2F;指数&#x2F;尾数）</th>
+<th>数值范围</th>
+<th>兼容性</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Float16</td>
+<td>1 &#x2F; 5 &#x2F; 10 位</td>
+<td>小，易溢出&#x2F;下溢</td>
+<td>所有 GPU</td>
+</tr>
+<tr>
+<td>Float32</td>
+<td>1 &#x2F; 8 &#x2F; 23 位</td>
+<td>大</td>
+<td>所有 GPU</td>
+</tr>
+<tr>
+<td>Bfloat16</td>
+<td>1 &#x2F; 8 &#x2F; 7 位</td>
+<td>大，几乎等同 FP32，几乎不溢出</td>
+<td>仅 Ampere 及以上</td>
+</tr>
+</tbody></table>
+<p>混合精度下权重保留两份：<strong>主权重</strong>存 FP32，用于更新和累积梯度，保证稳定；<strong>工作权重</strong>存 FP16&#x2F;BF16，用于前向&#x2F;反向的矩阵乘法，利用 Tensor Core 加速并省显存。</p>
+<h2 id="3-多-GPU-分布式训练"><a href="#3-多-GPU-分布式训练" class="headerlink" title="3. 多 GPU 分布式训练"></a>3. 多 GPU 分布式训练</h2><p>单卡放不下模型或训练太慢时，有四种并行方式和 ZeRO：按“切什么”区分，目标分别是提升吞吐或降低单卡显存。</p>
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>切分对象</th>
+<th>目的</th>
+<th>关键机制 &#x2F; 代价</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>数据并行（DP）</td>
+<td>数据；每卡一份完整模型</td>
+<td>提升吞吐</td>
+<td>各卡算本地梯度 → AllReduce 求平均 → 各卡用相同全局梯度更新；梯度通信可能成为瓶颈</td>
+</tr>
+<tr>
+<td>流水线并行（PP）</td>
+<td>模型按层纵向切分</td>
+<td>降低单卡显存</td>
+<td>前向逐段传激活、反向逐段回传梯度；会产生“气泡”（设备空闲），用微批次（micro-batch）与调度策略缓解</td>
+</tr>
+<tr>
+<td>张量并行（TP）</td>
+<td>单层内部的权重矩阵</td>
+<td>突破单卡显存&#x2F;算力，单层也能多卡协同</td>
+<td>权重均匀切分，激活广播到各卡，各卡算部分矩阵乘法后通信聚合</td>
+</tr>
+<tr>
+<td>专家并行（EP）</td>
+<td>MoE 模型的专家（独立 FFN）</td>
+<td>分摄 MoE 的存储和计算</td>
+<td>不同专家放在不同设备，专家之间无共享参数，天然适合切分</td>
+</tr>
+</tbody></table>
+<h3 id="ZeRO（Zero-Redundancy-Optimizer）"><a href="#ZeRO（Zero-Redundancy-Optimizer）" class="headerlink" title="ZeRO（Zero Redundancy Optimizer）"></a>ZeRO（Zero Redundancy Optimizer）</h3><p><a target="_blank" rel="noopener" href="https://arxiv.org/pdf/1910.02054">ZeRO</a> 由微软研究院提出，是对数据并行的深度增强。标准数据并行每卡都保存完整模型状态，存在冗余。ZeRO 的思路是<strong>分片存储、按需加载</strong>：状态切片分布在各卡，计算某层时通过集体通信临时拉取所需分片，用完即释放。效果是保留数据并行的高吞吐，同时消除冗余、大幅降低单卡显存。</p>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>分片内容</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ZeRO-1</td>
+<td>优化器状态</td>
+<td>实现简单、通信压力小，显存节省有限</td>
+</tr>
+<tr>
+<td>ZeRO-2</td>
+<td>优化器状态 + 梯度</td>
+<td>中间档</td>
+</tr>
+<tr>
+<td>ZeRO-3</td>
+<td>优化器状态 + 梯度 + 模型参数</td>
+<td>单卡显存最低，通信成本最高</td>
+</tr>
+</tbody></table>
+<p>阶段越高，单卡显存越低但通信越多，可按硬件、模型规模和训练效率选择。实现细节见<a target="_blank" rel="noopener" href="https://www.microsoft.com/en-us/research/blog/zero-deepspeed-new-system-optimizations-enable-training-models-with-over-100-billion-parameters/">官方博客</a>。</p>
+<h2 id="4-参数高效微调（PEFT）"><a href="#4-参数高效微调（PEFT）" class="headerlink" title="4. 参数高效微调（PEFT）"></a>4. 参数高效微调（PEFT）</h2><p>全参数微调可靠但显存高、速度慢。PEFT 只更新少量参数或引入少量可训练模块，最先进的方法已能与全参微调性能相当。主要技术路线包括 Prompt Tuning、Prefix Tuning、P-Tuning、Adapter、LoRA；其中 <strong>LoRA 是当前 SFT 的主流选择，QLoRA 把门槛降到消费级 GPU</strong>。</p>
+<h3 id="LoRA（Low-Rank-Adaptation，2021-年微软提出）"><a href="#LoRA（Low-Rank-Adaptation，2021-年微软提出）" class="headerlink" title="LoRA（Low-Rank Adaptation，2021 年微软提出）"></a>LoRA（Low-Rank Adaptation，2021 年微软提出）</h3><p>原理：全参微调学习完整增量 ΔW，而 LoRA 观察到 ΔW 具有低秩结构，因此将其近似为两个低秩矩阵之积。训练时冻结原权重 W0，只优化 A 和 B；推理时可把 AB 合并回 W0，无额外推理开销。</p>
+<figure class="highlight latex"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">W = W<span class="built_in">_</span>0 + <span class="keyword">\Delta</span> W <span class="keyword">\approx</span> W<span class="built_in">_</span>0 + <span class="keyword">\frac</span>&#123;<span class="keyword">\alpha</span>&#125;&#123;r&#125;<span class="keyword">\,</span> A B,<span class="keyword">\quad</span> A <span class="keyword">\in</span> <span class="keyword">\mathbb</span>&#123;R&#125;<span class="built_in">^</span>&#123;d <span class="keyword">\times</span> r&#125;,<span class="keyword">\ </span>B <span class="keyword">\in</span> <span class="keyword">\mathbb</span>&#123;R&#125;<span class="built_in">^</span>&#123;r <span class="keyword">\times</span> k&#125;,<span class="keyword">\ </span>r <span class="keyword">\ll</span> <span class="keyword">\min</span>(d,k)</span><br></pre></td></tr></table></figure>
+
+<p>参数量示例：d &#x3D; k &#x3D; 4096 的权重矩阵，全参约 16M 个参数；用 r &#x3D; 8 的 LoRA 只需 4096×8 + 8×4096 &#x3D; 65,536 个，约占 0.4%。多个任务还可共享底座模型，只保存轻量适配器。</p>
+<table>
+<thead>
+<tr>
+<th>LoRA 关键设置</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>插入位置</td>
+<td>常见于 Decoder-only 的 q_proj、v_proj（对任务语义最敏感、接近全参性能、开销最小）；需更强表达能力可扩展到 k_proj、o_proj 或 FFN，成本随之增加</td>
+</tr>
+<tr>
+<td>秩 r</td>
+<td>远小于原始维度，如 8</td>
+</tr>
+<tr>
+<td>缩放系数 α</td>
+<td>控制增量影响力、保持不同 r 下的数值稳定；通常 α &#x3D; r，想更激进可设为 2r</td>
+</tr>
+<tr>
+<td>LoRA Dropout</td>
+<td>对 LoRA 层输入做 dropout，缓解小数据集过拟合</td>
+</tr>
+</tbody></table>
+<h3 id="QLoRA（Quantized-LoRA，2023-年）"><a href="#QLoRA（Quantized-LoRA，2023-年）" class="headerlink" title="QLoRA（Quantized LoRA，2023 年）"></a>QLoRA（Quantized LoRA，2023 年）</h3><p>思路：先把预训练权重量化到 4-bit 压缩显存，再在其上叠加 LoRA。几乎不损失性能，却能让数十亿参数的模型在单张 RTX 3090&#x2F;4090 上微调。<a target="_blank" rel="noopener" href="https://arxiv.org/abs/2305.14314">论文</a>。包含三个关键组件：</p>
+<ol>
+<li><strong>NF4（4-bit NormalFloat）量化</strong>：传统 4-bit 量化把 [-1, 1] 均匀分成 16 格，但权重近似正态分布，0 附近格点不足、两端冗余。NF4 按累积概率把正态分布均分为 16 个等概率区间，取各区间中位数为代表值，量化误差更小。</li>
+<li><strong>双重量化</strong>：每 64 个权重共享一个 32-bit 缩放因子，这些因子本身也占显存；QLoRA 再把缩放因子每 256 个一组用 8-bit 二次量化。</li>
+<li><strong>分页优化器（Paged Optimizer）</strong>：把优化器状态拆成小块（pages），更新某层时临时载入显存，用完写回内存并释放，显存只需容纳当前在用的状态。</li>
+</ol>
+<h2 id="5-实现实例一：LLaMA-Factory-无代码微调"><a href="#5-实现实例一：LLaMA-Factory-无代码微调" class="headerlink" title="5. 实现实例一：LLaMA-Factory 无代码微调"></a>5. 实现实例一：LLaMA-Factory 无代码微调</h2><p>LLaMA-Factory 是简单易用的训练与微调平台，无需写代码即可在本地微调上百种预训练模型。文档以 AutoDL 云服务器为例，流程如下。</p>
+<p><strong>步骤 1：安装</strong></p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">git <span class="built_in">clone</span> --depth 1 https://github.com/hiyouga/LLaMA-Factory.git</span><br><span class="line"><span class="comment"># AutoDL 内置网络加速（用完可取消：unset http_proxy &amp;&amp; unset https_proxy）</span></span><br><span class="line"><span class="built_in">source</span> /etc/network_turbo</span><br><span class="line"></span><br><span class="line">uv venv --python 3.12</span><br><span class="line"><span class="built_in">source</span> .venv/bin/activate</span><br><span class="line">uv pip install -e .</span><br><span class="line">uv pip install -r requirements/metrics.txt</span><br><span class="line">llamafactory-cli version     <span class="comment"># 验证安装</span></span><br></pre></td></tr></table></figure>
+
+<p><strong>步骤 2：启动 WebUI</strong></p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">nohup</span> llamafactory-cli webui &gt; llama_factory.log 2&gt;&amp;1 &amp;</span><br><span class="line"><span class="comment"># 看到 Running on local URL: http://0.0.0.0:7860 即成功</span></span><br><span class="line"><span class="comment"># 若用 AutoDL，在本地电脑开 SSH 隧道后访问 http://localhost:7860/</span></span><br><span class="line">ssh -CNg -L 7860:127.0.0.1:7860 root@&lt;服务器地址&gt; -p &lt;端口&gt;</span><br></pre></td></tr></table></figure>
+
+<p><strong>步骤 3：准备数据集</strong>。支持 <a target="_blank" rel="noopener" href="https://llamafactory.readthedocs.io/zh-cn/latest/getting_started/data_preparation.html#alpaca">Alpaca</a> 和 <a target="_blank" rel="noopener" href="https://llamafactory.readthedocs.io/zh-cn/latest/getting_started/data_preparation.html#sharegpt">ShareGPT</a> 两种格式。把数据文件拷到 <code>data/</code> 目录，并在 <code>dataset_info.json</code> 里注册（以 ShareGPT 格式为例）：</p>
+<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">&quot;keywords&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;file_name&quot;</span><span class="punctuation">:</span> <span class="string">&quot;keywords_data_sharegpt.jsonl&quot;</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;formatting&quot;</span><span class="punctuation">:</span> <span class="string">&quot;sharegpt&quot;</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;columns&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span> <span class="attr">&quot;messages&quot;</span><span class="punctuation">:</span> <span class="string">&quot;conversations&quot;</span> <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;tags&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">    <span class="attr">&quot;role_tag&quot;</span><span class="punctuation">:</span> <span class="string">&quot;role&quot;</span><span class="punctuation">,</span></span><br><span class="line">    <span class="attr">&quot;content_tag&quot;</span><span class="punctuation">:</span> <span class="string">&quot;content&quot;</span><span class="punctuation">,</span></span><br><span class="line">    <span class="attr">&quot;user_tag&quot;</span><span class="punctuation">:</span> <span class="string">&quot;user&quot;</span><span class="punctuation">,</span></span><br><span class="line">    <span class="attr">&quot;assistant_tag&quot;</span><span class="punctuation">:</span> <span class="string">&quot;assistant&quot;</span></span><br><span class="line">  <span class="punctuation">&#125;</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
+
+<p>注册后在 WebUI 中即可选择并预览该数据集。</p>
+<p><strong>步骤 4：启动训练</strong>。在 WebUI 配置训练参数（模型、微调方式如 LoRA&#x2F;QLoRA、数据集、学习率、轮数、梯度累积等），点击开始，页面可实时查看日志和损失曲线。</p>
+<h2 id="6-实现实例二：vLLM-部署与调用微调后的模型"><a href="#6-实现实例二：vLLM-部署与调用微调后的模型" class="headerlink" title="6. 实现实例二：vLLM 部署与调用微调后的模型"></a>6. 实现实例二：vLLM 部署与调用微调后的模型</h2><p><a target="_blank" rel="noopener" href="https://docs.vllm.ai/en/latest/index.html">vLLM</a> 是基于 PyTorch 的高性能推理框架，对高并发请求优化，同等配置下吞吐量比 Transformers 等传统推理库高一个数量级，主要靠 GPU 优化、PagedAttention 管理 KV Cache、连续批处理、兼容 OpenAI API 等特性。开源地址：<a target="_blank" rel="noopener" href="https://github.com/vllm-project/vllm">GitHub</a>。</p>
+<p><strong>安装</strong>（Linux，Python 3.9–3.12）</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">conda create -n vllm_env python=3.12</span><br><span class="line">conda activate vllm_env</span><br><span class="line">pip install vllm</span><br></pre></td></tr></table></figure>
+
+<p><strong>启动服务</strong>（示例为全量微调后的 Qwen3-8B；注意小写 k &#x3D; 1000、大写 K &#x3D; 1024）</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">vllm serve /root/autodl-tmp/models/Qwen3-8B-sft-all \</span><br><span class="line">  --served-model-name Qwen3-8B-sft-all \</span><br><span class="line">  --max-model-len 32K</span><br><span class="line"></span><br><span class="line"><span class="comment"># 基础模型 + LoRA 适配器：加上</span></span><br><span class="line"><span class="comment">#   --enable-lora --lora-modules adapter_v1=&lt;lora目录&gt;</span></span><br><span class="line"><span class="comment"># 正式运行应后台运行：</span></span><br><span class="line"><span class="built_in">nohup</span> vllm serve ... &gt; vllm.log 2&gt;&amp;1 &amp;</span><br></pre></td></tr></table></figure>
+
+<p><strong>调用方式一：curl 快速测试</strong></p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">curl http://localhost:8000/v1/chat/completions \</span><br><span class="line">  -H <span class="string">&quot;Content-Type: application/json&quot;</span> \</span><br><span class="line">  -d <span class="string">&#x27;&#123;</span></span><br><span class="line"><span class="string">    &quot;model&quot;: &quot;Qwen3-8B-sft-all&quot;,</span></span><br><span class="line"><span class="string">    &quot;messages&quot;: [</span></span><br><span class="line"><span class="string">      &#123;&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: &quot;你是个乐于助人的助理。&quot;&#125;,</span></span><br><span class="line"><span class="string">      &#123;&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;我的猫死了，我很难过。&quot;&#125;</span></span><br><span class="line"><span class="string">    ]</span></span><br><span class="line"><span class="string">  &#125;&#x27;</span></span><br></pre></td></tr></table></figure>
+
+<p><strong>调用方式二：openai 库</strong>（<code>model</code> 须与启动时的 <code>--served-model-name</code> 一致）</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> openai <span class="keyword">import</span> OpenAI</span><br><span class="line"></span><br><span class="line">client = OpenAI(base_url=<span class="string">&quot;http://localhost:8000/v1/&quot;</span>, api_key=<span class="string">&quot;none&quot;</span>)</span><br><span class="line">response = client.chat.completions.create(</span><br><span class="line">    model=<span class="string">&quot;Qwen3-8B-sft-all&quot;</span>,</span><br><span class="line">    messages=[&#123;<span class="string">&quot;role&quot;</span>: <span class="string">&quot;user&quot;</span>, <span class="string">&quot;content&quot;</span>: <span class="string">&quot;量子计算对RSA加密的威胁与应对策略&quot;</span>&#125;],</span><br><span class="line">    extra_body=&#123;<span class="string">&quot;chat_template_kwargs&quot;</span>: &#123;<span class="string">&quot;enable_thinking&quot;</span>: <span class="literal">False</span>&#125;&#125;,  <span class="comment"># 关闭 Qwen3 思考模式</span></span><br><span class="line">)</span><br><span class="line"><span class="built_in">print</span>(response.choices[<span class="number">0</span>].message.content)</span><br></pre></td></tr></table></figure>
+
+<p><strong>调用方式三：LangChain</strong></p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> langchain_openai <span class="keyword">import</span> ChatOpenAI</span><br><span class="line"><span class="keyword">from</span> langchain_core.messages <span class="keyword">import</span> HumanMessage, SystemMessage</span><br><span class="line"></span><br><span class="line">llm = ChatOpenAI(model=<span class="string">&quot;Qwen3-8B-sft-all&quot;</span>,</span><br><span class="line">                 base_url=<span class="string">&quot;http://localhost:8000/v1/&quot;</span>,</span><br><span class="line">                 api_key=<span class="string">&quot;none&quot;</span>, temperature=<span class="number">0</span>)</span><br><span class="line">response = llm.invoke([</span><br><span class="line">    SystemMessage(content=<span class="string">&quot;你是一个专业的技术助手，回答需简洁准确&quot;</span>),</span><br><span class="line">    HumanMessage(content=<span class="string">&quot;LangChain如何调用OpenAI风格的大模型？&quot;</span>),</span><br><span class="line">])</span><br><span class="line"><span class="built_in">print</span>(response.content)</span><br></pre></td></tr></table></figure>
+
+<h2 id="7-推理框架机制简介"><a href="#7-推理框架机制简介" class="headerlink" title="7. 推理框架机制简介"></a>7. 推理框架机制简介</h2><p>推理框架要解决三件事：多请求并发时怎么调度、长上下文高并发下怎么管理显存（尤其 KV Cache）、怎么提升吞吐、时延和 GPU 利用率。文档以 nano-vLLM 为例说明。</p>
+<p><strong>请求生命周期</strong>：prompt 经 tokenizer 编码 → 封装为 Sequence 进入 Scheduler 的 waiting 队列 → 被调度后做 prefill → 多轮 decode → 遇到 eos_token_id 或达到 max_new_tokens 即输出。</p>
+<table>
+<thead>
+<tr>
+<th>机制</th>
+<th>解决的问题</th>
+<th>核心思路</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Continuous Batching（Scheduler）</td>
+<td>请求持续到达，如何高效调度</td>
+<td>传统静态 batch 要等整批生成完；连续批处理让 batch 动态变化——新请求可插入做 prefill，完成的可随时退出，prefill 与 decode 在不同调度轮次交替</td>
+</tr>
+<tr>
+<td>Block-based KV Cache</td>
+<td>显存碎片、运行中 OOM</td>
+<td>把 KV Cache 切成固定大小的 block，所有请求共享分块显存池，每个请求只记录自己占用哪些块；BlockManager 管理空闲&#x2F;已用&#x2F;可跨请求复用（prefix cache）的块；启动时按可用显存预留，容量可预测</td>
+</tr>
+<tr>
+<td>FlashAttention</td>
+<td>attention 慢、显存高</td>
+<td>不改变 attention 本身，而是减少中间结果保存和显存读写</td>
+</tr>
+<tr>
+<td>Tensor Parallel</td>
+<td>单卡放不下模型 &#x2F; 多卡分摊计算</td>
+<td>多 GPU 进程 + 并行版线性层&#x2F;embedding 按张量维度切分，经 torch.distributed 汇总</td>
+</tr>
+<tr>
+<td>CUDA Graph</td>
+<td>decode 阶段重复小步计算的 kernel launch 开销</td>
+<td>预先录制执行图并 replay；nano-vLLM 初始化时捕获多个 batch size 的图，decode 优先走 graph replay，prefill&#x2F;大 batch 仍走普通 eager</td>
+</tr>
+</tbody></table>
+<h2 id="8-技术选型速查与补充代码示例"><a href="#8-技术选型速查与补充代码示例" class="headerlink" title="8. 技术选型速查与补充代码示例"></a>8. 技术选型速查与补充代码示例</h2><p><strong>按场景选技术</strong>（根据附件内容归纳）</p>
+<table>
+<thead>
+<tr>
+<th>你遇到的问题</th>
+<th>优先考虑</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>任务可用提示&#x2F;示例&#x2F;检索解决</td>
+<td>先做提示工程或 RAG，不微调</td>
+</tr>
+<tr>
+<td>需要稳定格式&#x2F;风格、注入领域知识</td>
+<td>Instruct 模型 + SFT（数千条数据起步）</td>
+</tr>
+<tr>
+<td>显存不够，单卡要跑</td>
+<td>LoRA → QLoRA；叠加梯度检查点、混合精度、梯度累积、FlashAttention</td>
+</tr>
+<tr>
+<td>batch 想开大但显存不够</td>
+<td>梯度累积（等效大 batch）</td>
+</tr>
+<tr>
+<td>多卡想提速</td>
+<td>数据并行（AllReduce）</td>
+</tr>
+<tr>
+<td>全参微调单卡跨不过去</td>
+<td>ZeRO-1&#x2F;2&#x2F;3，或流水线&#x2F;张量并行；MoE 模型用专家并行</td>
+</tr>
+<tr>
+<td>不想写代码</td>
+<td>LLaMA-Factory WebUI</td>
+</tr>
+<tr>
+<td>微调后要高并发上线</td>
+<td>vLLM（OpenAI 兼容接口）</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>以下两个代码示例不在附件中，是我按通用实践补充的最小示例，库版本与参数名请以你环境中的官方文档为准。</p>
+</blockquote>
+<p><strong>补充示例 A：用 Hugging Face PEFT 做 QLoRA</strong></p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> torch</span><br><span class="line"><span class="keyword">from</span> transformers <span class="keyword">import</span> AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig</span><br><span class="line"><span class="keyword">from</span> peft <span class="keyword">import</span> LoraConfig, get_peft_model, prepare_model_for_kbit_training</span><br><span class="line"></span><br><span class="line">model_id = <span class="string">&quot;Qwen/Qwen3-8B&quot;</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 1) NF4 + 双重量化，计算用 BF16</span></span><br><span class="line">bnb = BitsAndBytesConfig(</span><br><span class="line">    load_in_4bit=<span class="literal">True</span>,</span><br><span class="line">    bnb_4bit_quant_type=<span class="string">&quot;nf4&quot;</span>,</span><br><span class="line">    bnb_4bit_use_double_quant=<span class="literal">True</span>,</span><br><span class="line">    bnb_4bit_compute_dtype=torch.bfloat16,</span><br><span class="line">)</span><br><span class="line">tokenizer = AutoTokenizer.from_pretrained(model_id)</span><br><span class="line">model = AutoModelForCausalLM.from_pretrained(model_id, quantization_config=bnb, device_map=<span class="string">&quot;auto&quot;</span>)</span><br><span class="line">model = prepare_model_for_kbit_training(model)   <span class="comment"># 启用梯度检查点等</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 2) LoRA：r=8, alpha=r, 插入 q_proj/v_proj</span></span><br><span class="line">lora = LoraConfig(r=<span class="number">8</span>, lora_alpha=<span class="number">8</span>, lora_dropout=<span class="number">0.05</span>,</span><br><span class="line">                  target_modules=[<span class="string">&quot;q_proj&quot;</span>, <span class="string">&quot;v_proj&quot;</span>], task_type=<span class="string">&quot;CAUSAL_LM&quot;</span>)</span><br><span class="line">model = get_peft_model(model, lora)</span><br><span class="line">model.print_trainable_parameters()</span><br><span class="line"></span><br><span class="line"><span class="comment"># 3) 训练参数（梯度累积 + BF16 + 分页优化器）</span></span><br><span class="line"><span class="comment"># from transformers import TrainingArguments, Trainer</span></span><br><span class="line"><span class="comment"># args = TrainingArguments(output_dir=&quot;out&quot;, per_device_train_batch_size=4,</span></span><br><span class="line"><span class="comment">#     gradient_accumulation_steps=3, bf16=True, gradient_checkpointing=True,</span></span><br><span class="line"><span class="comment">#     optim=&quot;paged_adamw_8bit&quot;, learning_rate=2e-4, num_train_epochs=3)</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 训练后可合并适配器，得到可直接给 vLLM 用的完整模型（建议在非量化基座上合并）</span></span><br><span class="line"><span class="comment"># merged = model.merge_and_unload()</span></span><br></pre></td></tr></table></figure>
+
+<p><strong>补充示例 B：DeepSpeed ZeRO-2 配置</strong></p>
+<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;zero_optimization&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">    <span class="attr">&quot;stage&quot;</span><span class="punctuation">:</span> <span class="number">2</span><span class="punctuation">,</span></span><br><span class="line">    <span class="attr">&quot;offload_optimizer&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span> <span class="attr">&quot;device&quot;</span><span class="punctuation">:</span> <span class="string">&quot;cpu&quot;</span> <span class="punctuation">&#125;</span></span><br><span class="line">  <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;bf16&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span> <span class="attr">&quot;enabled&quot;</span><span class="punctuation">:</span> <span class="literal"><span class="keyword">true</span></span> <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;gradient_accumulation_steps&quot;</span><span class="punctuation">:</span> <span class="string">&quot;auto&quot;</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;train_micro_batch_size_per_gpu&quot;</span><span class="punctuation">:</span> <span class="string">&quot;auto&quot;</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
+<p>把 <code>stage</code> 改为 1 或 3 即可在显存和通信之间切换；该文件可以通过 Hugging Face Trainer 的 <code>deepspeed</code> 参数，或 LLaMA-Factory 的 <code>--deepspeed</code> 选项传入。</p>
+<img src="/2026/08/20/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%BE%AE%E8%B0%83%E5%B8%B8%E8%A7%81%E6%8A%80%E6%9C%AF%E5%8F%8A%E5%AE%9E%E7%8E%B0%E5%AE%9E%E4%BE%8B/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%BE%AE%E8%B0%83%E6%8A%80%E6%9C%AF%E4%B8%80%E5%9B%BE%E9%80%9A%E8%A7%A3.png" class="" title="图片描述">
+
+      </div>
+    </div>
+    
+      <script src='https://unpkg.com/mermaid@latest/dist/mermaid.min.js'></script>
+      <script>
+        if (window.mermaid) {
+          mermaid.initialize({"startOnload":true});
+        }
+      </script>
+    
+  </article>
+  <div class="post__foot">
+    
+    <div class="post-nav">
+  
+    <div class="post-nav-item-left"></div>
+  
+  <div class="vhr"></div>
+  
+    <a class="post-nav-item-right" href="/2026/08/16/LangGraph-%E6%A0%B8%E5%BF%83%E6%9E%B6%E6%9E%84%E3%80%81%E5%9F%BA%E6%9C%AC%E7%BB%84%E4%BB%B6%E4%B8%8E%E9%A1%B9%E7%9B%AE%E5%AE%9E%E6%88%98/">
+      <div class="text-align">
+        <span class="text-small">下一篇</span>
+        <svg t="1670570876164"
+             class="icon"
+             viewBox="0 0 1024 1024"
+             transform="scale(-1,-1)"
+             width="16"
+             height="16">
+          <path d="M384 512L731.733333 202.666667c17.066667-14.933333 19.2-42.666667 4.266667-59.733334-14.933333-17.066667-42.666667-19.2-59.733333-4.266666l-384 341.333333c-10.666667 8.533333-14.933333 19.2-14.933334 32s4.266667 23.466667 14.933334 32l384 341.333333c8.533333 6.4 19.2 10.666667 27.733333 10.666667 12.8 0 23.466667-4.266667 32-14.933333 14.933333-17.066667 14.933333-44.8-4.266667-59.733334L384 512z" p-id="14596" />
+        </svg>
+      </div>
+      LangGraph 核心架构、基本组件与项目实战
+    </a>
+  
+</div>
+
+    
+    
+  </div>
+
+    </div>
+    <div class="foot">
+  <div class="foot-inner">
+    <div class="foot__head">
+      
+        <div class="foot-line">
+          <div class="matts">S</div><div class="matts">t</div><div class="matts">a</div><div class="matts">y</div><div class="matts"> </div><div class="matts">h</div><div class="matts">u</div><div class="matts">n</div><div class="matts">g</div><div class="matts">r</div><div class="matts">y</div>
+        </div>
+      
+        <div class="foot-line">
+          <div class="matts">s</div><div class="matts">t</div><div class="matts">a</div><div class="matts">y</div><div class="matts"> </div><div class="matts">f</div><div class="matts">o</div><div class="matts">o</div><div class="matts">l</div><div class="matts">i</div><div class="matts">s</div><div class="matts">h</div>
+        </div>
+      
+    </div>
+    <div class="foot__body">
+      
+        <div class="foot-item">
+          <div class="foot-item__head">Links</div>
+          <div class="foot-item__body">
+            
+            
+
+
+  
+  
+    <div class="foot-link-group">
+      
+        
+        
+          <div class="text">
+            <img alt="link"
+                 height="20px"
+                 width="20px"
+                 src="/images/icon/icon-link.svg" />
+            <a class="foot-link" target="_blank" rel="noopener" href="https://apt-x.cn">apt-x</a>
+          </div>
+        
+      
+        
+        
+          <div class="text">
+            <img alt="link"
+                 height="20px"
+                 width="20px"
+                 src="/images/icon/icon-link+.svg" />
+            <a class="foot-link" href="mailto:0xd0e0@gmail.com?subject=申请http://example.com的友链">申请友链</a>
+          </div>
+        
+      
+    </div>
+  
+
+
+          </div>
+        </div>
+      
+      
+        <div class="foot-item">
+          <div class="foot-item__head">Account</div>
+          <div class="foot-item__body">
+            
+
+
+  
+  
+    <div class="foot-link-group">
+      
+        
+        
+          <div class="text">
+            <img alt="link"
+                 height="20px"
+                 width="20px"
+                 src="/images/logo-github.svg" />
+            <a class="foot-link" target="_blank" rel="noopener" href="https://github.com/CVEProject">CVEProject</a>
+          </div>
+        
+      
+        
+        
+      
+    </div>
+  
+
+
+          </div>
+        </div>
+      
+      <div class="foot-item">
+        <div class="foot-item__head">Contact</div>
+        <div class="foot-item__body">
+          
+
+
+  
+  
+    <div class="foot-link-group">
+      
+        
+        
+          <div class="text">
+            <img alt="link"
+                 height="20px"
+                 width="20px"
+                 src="/images/icon/icon-email.svg" />
+            <a class="foot-link" href="0xd0e0@gmail.com">0xd0e0@gmail.com</a>
+          </div>
+        
+      
+        
+        
+      
+    </div>
+  
+
+
+        </div>
+      </div>
+    </div>
+<script>
+var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?9c1c7e2fd009de02992beaacd49b3b30";
+  var s = document.getElementsByTagName("script")[0]; 
+  s.parentNode.insertBefore(hm, s);
+})();
+</script>
+
+
+    
+      <script src="https://unpkg.com/js-polyfills@0.1.43/es6.js"></script>
+      <script id="MathJax-script"
+              async
+              src="https://www.unpkg.com/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+    
+    
+      <script src="/js/search.js"></script>
+      <script>
+        searchInitialize("/search.json")
+      </script>
+    
+    <script src="/js/copy-code.js"></script>
+    
+  
+
+  </body>
+</html>
