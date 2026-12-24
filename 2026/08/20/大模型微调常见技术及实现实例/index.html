@@ -424,7 +424,7 @@
 <td>预先录制执行图并 replay；nano-vLLM 初始化时捕获多个 batch size 的图，decode 优先走 graph replay，prefill&#x2F;大 batch 仍走普通 eager</td>
 </tr>
 </tbody></table>
-<h2 id="8-技术选型速查与补充代码示例"><a href="#8-技术选型速查与补充代码示例" class="headerlink" title="8. 技术选型速查与补充代码示例"></a>8. 技术选型速查与补充代码示例</h2><p><strong>按场景选技术</strong>（根据附件内容归纳）</p>
+<h2 id="8-技术选型速查与补充代码示例"><a href="#8-技术选型速查与补充代码示例" class="headerlink" title="8. 技术选型速查与补充代码示例"></a>8. 技术选型速查与补充代码示例</h2><p><strong>按场景选技术</strong></p>
 <table>
 <thead>
 <tr>
@@ -465,9 +465,6 @@
 <td>vLLM（OpenAI 兼容接口）</td>
 </tr>
 </tbody></table>
-<blockquote>
-<p>以下两个代码示例不在附件中，是我按通用实践补充的最小示例，库版本与参数名请以你环境中的官方文档为准。</p>
-</blockquote>
 <p><strong>补充示例 A：用 Hugging Face PEFT 做 QLoRA</strong></p>
 <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> torch</span><br><span class="line"><span class="keyword">from</span> transformers <span class="keyword">import</span> AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig</span><br><span class="line"><span class="keyword">from</span> peft <span class="keyword">import</span> LoraConfig, get_peft_model, prepare_model_for_kbit_training</span><br><span class="line"></span><br><span class="line">model_id = <span class="string">&quot;Qwen/Qwen3-8B&quot;</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 1) NF4 + 双重量化，计算用 BF16</span></span><br><span class="line">bnb = BitsAndBytesConfig(</span><br><span class="line">    load_in_4bit=<span class="literal">True</span>,</span><br><span class="line">    bnb_4bit_quant_type=<span class="string">&quot;nf4&quot;</span>,</span><br><span class="line">    bnb_4bit_use_double_quant=<span class="literal">True</span>,</span><br><span class="line">    bnb_4bit_compute_dtype=torch.bfloat16,</span><br><span class="line">)</span><br><span class="line">tokenizer = AutoTokenizer.from_pretrained(model_id)</span><br><span class="line">model = AutoModelForCausalLM.from_pretrained(model_id, quantization_config=bnb, device_map=<span class="string">&quot;auto&quot;</span>)</span><br><span class="line">model = prepare_model_for_kbit_training(model)   <span class="comment"># 启用梯度检查点等</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 2) LoRA：r=8, alpha=r, 插入 q_proj/v_proj</span></span><br><span class="line">lora = LoraConfig(r=<span class="number">8</span>, lora_alpha=<span class="number">8</span>, lora_dropout=<span class="number">0.05</span>,</span><br><span class="line">                  target_modules=[<span class="string">&quot;q_proj&quot;</span>, <span class="string">&quot;v_proj&quot;</span>], task_type=<span class="string">&quot;CAUSAL_LM&quot;</span>)</span><br><span class="line">model = get_peft_model(model, lora)</span><br><span class="line">model.print_trainable_parameters()</span><br><span class="line"></span><br><span class="line"><span class="comment"># 3) 训练参数（梯度累积 + BF16 + 分页优化器）</span></span><br><span class="line"><span class="comment"># from transformers import TrainingArguments, Trainer</span></span><br><span class="line"><span class="comment"># args = TrainingArguments(output_dir=&quot;out&quot;, per_device_train_batch_size=4,</span></span><br><span class="line"><span class="comment">#     gradient_accumulation_steps=3, bf16=True, gradient_checkpointing=True,</span></span><br><span class="line"><span class="comment">#     optim=&quot;paged_adamw_8bit&quot;, learning_rate=2e-4, num_train_epochs=3)</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 训练后可合并适配器，得到可直接给 vLLM 用的完整模型（建议在非量化基座上合并）</span></span><br><span class="line"><span class="comment"># merged = model.merge_and_unload()</span></span><br></pre></td></tr></table></figure>
 
@@ -491,7 +488,19 @@
     
     <div class="post-nav">
   
-    <div class="post-nav-item-left"></div>
+    <a class="post-nav-item-left" href="/2026/10/24/JEPA-%E6%9E%B6%E6%9E%84%E4%B8%8E%E6%BC%94%E8%BF%9B/">
+      <div class="text-align">
+        <svg t="1670570876164"
+             class="icon"
+             viewBox="0 0 1024 1024"
+             width="16"
+             height="16">
+          <path d="M384 512L731.733333 202.666667c17.066667-14.933333 19.2-42.666667 4.266667-59.733334-14.933333-17.066667-42.666667-19.2-59.733333-4.266666l-384 341.333333c-10.666667 8.533333-14.933333 19.2-14.933334 32s4.266667 23.466667 14.933334 32l384 341.333333c8.533333 6.4 19.2 10.666667 27.733333 10.666667 12.8 0 23.466667-4.266667 32-14.933333 14.933333-17.066667 14.933333-44.8-4.266667-59.733334L384 512z" p-id="14596" />
+        </svg>
+        <span class="text-small">上一篇</span>
+      </div>
+      <div>JEPA 架构与演进</div>
+    </a>
   
   <div class="vhr"></div>
   
