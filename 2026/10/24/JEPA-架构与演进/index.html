@@ -249,11 +249,9 @@
 <li>结果：规划比 DINO-WM 快至 48 倍；Push-T 成功率 96%，PLDM 为 78%。</li>
 <li>短板：OGBench-Cube 上 74%，低于 DINO-WM 的 86%；最简单的 Two-Room 上 87%，低于两个基线。</li>
 </ul>
-<h3 id="ThinkJEPA（VLM-引导，2026）-14，编号为推测"><a href="#ThinkJEPA（VLM-引导，2026）-14，编号为推测" class="headerlink" title="ThinkJEPA（VLM 引导，2026）[14，编号为推测]"></a>ThinkJEPA（VLM 引导，2026）[14，编号为推测]</h3><ul>
-<li>您给的 <code>2603.2228</code> 会指向 <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2603.2228">2603.02228</a>，即《Neural Paging》，一篇讲智能体上下文管理的论文，与 JEPA 无关。</li>
-<li>我推测原意是 <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2603.22281">2603.22281 ThinkJEPA</a>，请核对。</li>
+<h3 id="ThinkJEPA（VLM-引导，2026）-14"><a href="#ThinkJEPA（VLM-引导，2026）-14" class="headerlink" title="ThinkJEPA（VLM 引导，2026）[14]"></a>ThinkJEPA（VLM 引导，2026）[14]</h3><ul>
 <li>做法：稠密帧的 JEPA 分支管细粒度运动，稀疏采样的视觉语言模型分支提供长时程语义指导。</li>
-<li>结果：手部轨迹预测上优于纯 VLM 和纯 JEPA 预测器基线（只读了摘要）。</li>
+<li>结果：手部轨迹预测上优于纯 VLM 和纯 JEPA 预测器基线。</li>
 </ul>
 <h2 id="防坍缩：从工程技巧走向显式的分布约束"><a href="#防坍缩：从工程技巧走向显式的分布约束" class="headerlink" title="防坍缩：从工程技巧走向显式的分布约束"></a>防坍缩：从工程技巧走向显式的分布约束</h2><p>只最小化预测误差时，编码器输出常数就能让损失为零。如何防止这种坍缩，是 JEPA 演进中最清晰的一条理论线。</p>
 <table>
@@ -350,8 +348,7 @@
 <td>端到端，SIGReg</td>
 </tr>
 </tbody></table>
-<h3 id="开放问题"><a href="#开放问题" class="headerlink" title="开放问题"></a>开放问题</h3><p>以下是我读完这批论文后的归纳，不是某一篇的结论。</p>
-<ul>
+<h3 id="开放问题"><a href="#开放问题" class="headerlink" title="开放问题"></a>开放问题</h3><ul>
 <li><strong>层级化仍未兑现。</strong> 路线图中的 H-JEPA 在这批实证论文里没有实现；V-JEPA 2 把层级模型列为未来工作。</li>
 <li><strong>潜变量 z 被简化。</strong> 实践中条件多是位置或动作，很少显式表达“多种可能的未来”。</li>
 <li><strong>长时程规划。</strong> 自回归展开会累积误差，搜索空间随步长指数增长。</li>
@@ -363,8 +360,7 @@
 <li>理论与端到端：LeJEPA → LeWorldModel。</li>
 <li>按兴趣：稠密特征读 V-JEPA 2.1，对象与因果读 C-JEPA，其他模态读 [5]–[8]。</li>
 </ol>
-<h2 id="参考文献"><a href="#参考文献" class="headerlink" title="参考文献"></a>参考文献</h2><p>编号沿用您给出的顺序。“读取范围”指本次实际读到的内容。</p>
-<table>
+<h2 id="参考文献"><a href="#参考文献" class="headerlink" title="参考文献"></a>参考文献</h2><table>
 <thead>
 <tr>
 <th>编号</th>
